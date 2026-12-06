@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f1">
+  <title>Mis pendientes ✨</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #3d3451;
+      --muted: #82788f;
+      --pink: #d9779b;
+      --pink-dark: #b9577c;
+      --paper: #fffdfb;
+      --line: #f0e7e5;
+      --lavender: #f3efff;
+      --shadow: 0 20px 60px #6855781a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 10% 5%, #f9e8ef 0, transparent 34%),
+                  radial-gradient(ellipse at 90% 90%, #eae5ff 0, transparent 38%), #fffaf6;
+      font-family: ui-rounded, "Segoe UI", system-ui, sans-serif;
+    }
+    button, input { font: inherit; }
+    .app { width: min(100%, 620px); margin: 0 auto; }
+    .eyebrow { margin: 0 0 10px; color: var(--pink-dark); font-size: .82rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 3.5rem); letter-spacing: -.055em; line-height: 1.05; }
+    .subtitle { margin: 12px 0 27px; color: var(--muted); line-height: 1.6; }
+    .card { padding: clamp(20px, 5vw, 34px); border: 1px solid #ffffff; border-radius: 26px; background: #ffffffeb; box-shadow: var(--shadow); }
+    .entry { display: flex; gap: 10px; }
+    .entry input { min-width: 0; flex: 1; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; outline: none; background: var(--paper); color: var(--ink); }
+    .entry input:focus { border-color: var(--pink); box-shadow: 0 0 0 3px #d9779b20; }
+    button { border: 0; cursor: pointer; }
+    .add { padding: 0 19px; border-radius: 14px; background: var(--pink); color: white; font-weight: 750; transition: background .2s, transform .2s; }
+    .add:hover { background: var(--pink-dark); transform: translateY(-1px); }
+    .summary { display: flex; align-items: center; gap: 13px; margin: 25px 0 19px; }
+    .progress-track { height: 8px; flex: 1; overflow: hidden; border-radius: 99px; background: #f3eaf0; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e99ab3, #a899e8); transition: width .3s; }
+    .count { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .filters { display: flex; gap: 5px; }
+    .filter { padding: 8px 11px; border-radius: 10px; background: transparent; color: var(--muted); font-size: .88rem; }
+    .filter[aria-pressed="true"] { background: var(--lavender); color: #69559c; font-weight: 700; }
+    .clear { padding: 8px 0; background: none; color: var(--pink-dark); font-size: .84rem; }
+    .clear:hover { text-decoration: underline; }
+    ul { display: grid; gap: 9px; margin: 15px 0 0; padding: 0; list-style: none; }
+    .task { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); animation: appear .2s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .check { width: 21px; height: 21px; flex: none; margin: 0; accent-color: var(--pink); cursor: pointer; }
+    .task-text { flex: 1; overflow-wrap: anywhere; line-height: 1.45; }
+    .task.done .task-text { color: #aaa1ad; text-decoration: line-through; }
+    .delete { width: 34px; height: 34px; border-radius: 10px; background: transparent; color: #a59aaa; font-size: 1.2rem; }
+    .delete:hover { background: #fff0f3; color: var(--pink-dark); }
+    .empty { padding: 35px 8px 20px; color: var(--muted); text-align: center; }
+    .empty span { display: block; margin-bottom: 8px; font-size: 2rem; }
+    footer { margin-top: 20px; color: var(--muted); font-size: .84rem; text-align: center; }
+    @media (max-width: 420px) { body { padding: 30px 14px; } .toolbar { align-items: flex-start; flex-direction: column; } .filters { width: 100%; justify-content: space-between; } .clear { align-self: flex-end; } .entry { gap: 7px; } .add { padding: 0 13px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <p class="eyebrow">Un paso a la vez · ✨</p>
+    <h1>Mis pendientes</h1>
+    <p class="subtitle">Un espacio bonito para organizar tus ideas y celebrar cada pequeño logro. 🌷</p>
+
+    <section class="card" aria-label="Lista de tareas">
+      <form class="entry" id="task-form">
+        <input id="task-input" type="text" maxlength="180" placeholder="¿Qué quieres hacer?" aria-label="Nueva tarea" autocomplete="off" required>
+        <button class="add" type="submit">Agregar +</button>
+      </form>
+      <div class="summary" aria-live="polite">
+        <div class="progress-track" role="progressbar" aria-label="Tareas completadas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="toolbar">
+        <div class="filters" aria-label="Filtrar tareas">
+          <button class="filter" data-filter="all" aria-pressed="true">Todas</button>
+          <button class="filter" data-filter="active" aria-pressed="false">Pendientes</button>
+          <button class="filter" data-filter="done" aria-pressed="false">Hechas</button>
+        </div>
+        <button class="clear" id="clear-completed" type="button">Borrar completadas</button>
+      </div>
+      <ul id="task-list"></ul>
+      <div class="empty" id="empty-state" hidden><span>🌙</span>Tu lista está despejada. ¡Disfruta el momento!</div>
+    </section>
+    <footer>✨ Tus tareas se guardan automáticamente en este dispositivo ✨</footer>
+  </main>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'mis-pendientes-v1';
+      const form = document.querySelector('#task-form');
+      const input = document.querySelector('#task-input');
+      const list = document.querySelector('#task-list');
+      const count = document.querySelector('#count');
+      const progress = document.querySelector('.progress-fill');
+      const progressBar = document.querySelector('.progress-track');
+      const empty = document.querySelector('#empty-state');
+      let filter = 'all';
+      let tasks = loadTasks();
+
+      function loadTasks() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(saved) ? saved.filter(task => task && typeof task.id === 'string' && typeof task.text === 'string' && typeof task.done === 'boolean') : [];
+        } catch { return []; }
+      }
+      function saveTasks() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+        catch { count.textContent = 'No se pudo guardar'; }
+      }
+      function render() {
+        list.replaceChildren();
+        const visible = tasks.filter(task => filter === 'all' || (filter === 'active' ? !task.done : task.done));
+        for (const task of visible) {
+          const item = document.createElement('li');
+          item.className = `task${task.done ? ' done' : ''}`;
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox'; checkbox.className = 'check'; checkbox.checked = task.done;
+          checkbox.setAttribute('aria-label', `${task.done ? 'Marcar pendiente' : 'Marcar completada'}: ${task.text}`);
+          checkbox.addEventListener('change', () => { task.done = checkbox.checked; saveTasks(); render(); });
+          const text = document.createElement('span'); text.className = 'task-text'; text.textContent = task.text;
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete'; remove.textContent = '×';
+          remove.setAttribute('aria-label', `Eliminar: ${task.text}`);
+          remove.addEventListener('click', () => { tasks = tasks.filter(entry => entry.id !== task.id); saveTasks(); render(); });
+          item.append(checkbox, text, remove);
+          list.append(item);
+        }
+        const completed = tasks.filter(task => task.done).length;
+        const remaining = tasks.length - completed;
+        count.textContent = `${remaining} pendiente${remaining === 1 ? '' : 's'}`;
+        const percent = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+        progress.style.width = `${percent}%`;
+        progressBar.setAttribute('aria-valuenow', String(percent));
+        empty.hidden = visible.length > 0;
+        document.querySelector('#clear-completed').hidden = completed === 0;
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, text, done: false });
+        input.value = '';
+        saveTasks(); render(); input.focus();
+      });
+      document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        document.querySelectorAll('.filter').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        render();
+      }));
+      document.querySelector('#clear-completed').addEventListener('click', () => {
+        tasks = tasks.filter(task => !task.done); saveTasks(); render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
